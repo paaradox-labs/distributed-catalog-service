@@ -16,9 +16,10 @@ const ALLOWED_DOMAINS = [
 app.use(
     cors({
         origin: ALLOWED_DOMAINS,
+        credentials: true,
     }),
 );
-app.use(express.json());
+app.use(express.json({ limit: "100kb" }));
 app.use(cookieParser());
 
 app.get("/", (req: Request, res: Response) => {
