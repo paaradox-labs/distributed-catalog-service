@@ -1,14 +1,12 @@
 import { body, param } from "express-validator";
 
 export default [
-    // Validate ID parameter
     param("id")
         .exists()
         .withMessage("Category ID is required")
         .isMongoId()
         .withMessage("Invalid category ID format"),
 
-    // Ensure at least one field is present
     body().custom((value) => {
         if (Object.keys(value).length === 0) {
             throw new Error("At least one field must be provided for update");
@@ -16,20 +14,24 @@ export default [
         return true;
     }),
 
-    // Name validation (if provided)
     body("name")
         .optional()
         .isString()
         .withMessage("Category name should be a string")
         .trim()
         .notEmpty()
-        .withMessage("Category name cannot be empty"),
+        .withMessage("Category name cannot be empty")
+        .isLength({ max: 100 })
+        .withMessage("Category name is too long"),
 
-    // Price configuration validation (if provided)
     body("priceConfiguration")
         .optional()
         .custom((value) => {
-            if (typeof value !== "object" || value === null) {
+            if (
+                typeof value !== "object" ||
+                value === null ||
+                Array.isArray(value)
+            ) {
                 throw new Error("Price configuration must be an object");
             }
             return true;
@@ -37,8 +39,8 @@ export default [
 
     body("priceConfiguration.*.priceType")
         .optional()
-        .custom((value: "base" | "aditional") => {
-            const validKeys = ["base", "aditional"];
+        .custom((value: "base" | "additional") => {
+            const validKeys = ["base", "additional"];
             if (!validKeys.includes(value)) {
                 throw new Error(
                     `${value} is invalid attribute for priceType field. Possible values are: [${validKeys.join(
@@ -67,7 +69,6 @@ export default [
             return true;
         }),
 
-    // Attributes validation (if provided)
     body("attributes")
         .optional()
         .isArray()

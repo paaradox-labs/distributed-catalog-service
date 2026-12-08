@@ -5,7 +5,12 @@ export default [
         .exists()
         .withMessage("Category name is required")
         .isString()
-        .withMessage("Category name should be a string"),
+        .withMessage("Category name should be a string")
+        .trim()
+        .notEmpty()
+        .withMessage("Category name cannot be empty")
+        .isLength({ max: 100 })
+        .withMessage("Category name is too long"),
 
     body("priceConfiguration")
         .exists()
@@ -22,5 +27,10 @@ export default [
             }
             return true;
         }),
+    body("priceConfiguration.*.availableOptions")
+        .exists()
+        .withMessage("Available options are required")
+        .isArray()
+        .withMessage("Available options should be an array"),
     body("attributes").exists().withMessage("Attributes field is required"),
 ];

@@ -8,7 +8,7 @@ export interface PriceConfiguration {
 export interface Attribute {
     name: string;
     widgetType: "switch" | "radio";
-    defaultValue: string;
+    defaultValue: string | number | boolean;
     availableOptions: string[];
 }
 
