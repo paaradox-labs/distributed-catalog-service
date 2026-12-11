@@ -1,6 +1,14 @@
 import { paginationLabels } from "../config/pagination";
 import productModel from "./product-model";
-import { Filter, PaginateQuery, Product } from "./product-types";
+import {
+    Filter,
+    PaginateQuery,
+    PaginatedProducts,
+    Product,
+} from "./product-types";
+
+const escapeRegex = (value: string) =>
+    value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export class ProductService {
     async createProduct(product: Product) {
@@ -15,6 +23,7 @@ export class ProductService {
             },
             {
                 new: true,
+                runValidators: true,
             },
         )) as Product;
     }
@@ -26,16 +35,17 @@ export class ProductService {
     }
 
     async getProducts(
-        q: string,
+        q: string | undefined,
         filters: Filter,
         paginateQuery: PaginateQuery,
     ) {
-        const searchQueryRegexp = new RegExp(q, "i");
-
-        const matchQuery = {
+        const matchQuery: Record<string, unknown> = {
             ...filters,
-            name: searchQueryRegexp,
         };
+        if (q) {
+            const searchQueryRegexp = new RegExp(escapeRegex(q), "i");
+            matchQuery.name = searchQueryRegexp;
+        }
 
         const aggregate = productModel.aggregate([
             {
@@ -64,9 +74,10 @@ export class ProductService {
             },
         ]);
 
-        return productModel.aggregatePaginate(aggregate, {
+        const result = await productModel.aggregatePaginate(aggregate, {
             ...paginateQuery,
             customLabels: paginationLabels,
         });
+        return result as unknown as PaginatedProducts;
     }
 }

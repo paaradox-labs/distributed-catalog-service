@@ -15,6 +15,7 @@ export interface Product {
     tenantId: string;
     categoryId: string;
     image: string;
+    isPublish?: boolean;
 }
 
 export interface Filter {
@@ -32,4 +33,13 @@ export enum ProductEvents {
     PRODUCT_CREATE = "PRODUCT_CREATE",
     PRODUCT_UPDATE = "PRODUCT_UPDATE",
     PRODUCT_DELETE = "PRODUCT_DELETE",
+}
+
+export interface PaginatedProducts {
+    data: Product[];
+    total: number;
+    pageSize: number;
+    currentPage: number;
+    limit?: number;
+    page?: number;
 }

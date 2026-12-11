@@ -1,6 +1,7 @@
 import express from "express";
 import { asyncWrapper } from "../common/utils/wrapper";
 import authenticate from "../common/middlewares/authenticate";
+import optionalAuthenticate from "../common/middlewares/optionalAuthenticate";
 import { canAccess } from "../common/middlewares/canAccess";
 import { Roles } from "../common/constants";
 import { ProductController } from "./product-controller";
@@ -25,18 +26,29 @@ const productController = new ProductController(
     broker,
 );
 
+const uploadConfig = {
+    limits: {
+        fileSize: 500 * 1024,
+        files: 1,
+        fields: 30,
+        fieldSize: 300 * 1024,
+    },
+    abortOnLimit: true,
+    limitHandler: (
+        req: express.Request,
+        res: express.Response,
+        next: express.NextFunction,
+    ) => {
+        const error = createHttpError(400, "Upload exceeds the allowed limits");
+        next(error);
+    },
+};
+
 router.post(
     "/",
     authenticate,
     canAccess([Roles.ADMIN, Roles.MANAGER]),
-    fileupload({
-        limits: { fileSize: 500 * 1024 },
-        abortOnLimit: true,
-        limitHandler: (req, res, next) => {
-            const error = createHttpError(400, "File size exceeds the limit");
-            next(error);
-        },
-    }),
+    fileupload(uploadConfig),
     createProductValidator,
     asyncWrapper(productController.create),
 );
@@ -45,18 +57,11 @@ router.put(
     "/:productId",
     authenticate,
     canAccess([Roles.ADMIN, Roles.MANAGER]),
-    fileupload({
-        limits: { fileSize: 500 * 1024 },
-        abortOnLimit: true,
-        limitHandler: (req, res, next) => {
-            const error = createHttpError(400, "File size exceeds the limit");
-            next(error);
-        },
-    }),
+    fileupload(uploadConfig),
     updateProductValidator,
     asyncWrapper(productController.update),
 );
 
-router.get("/", asyncWrapper(productController.index));
+router.get("/", optionalAuthenticate, asyncWrapper(productController.index));
 
 export default router;
