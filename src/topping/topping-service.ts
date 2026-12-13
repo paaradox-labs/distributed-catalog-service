@@ -7,7 +7,6 @@ export class ToppingService {
     }
 
     async getAll(tenantId: string) {
-        // todo: !Important, add pagination
-        return await toppingModel.find({ tenantId });
+        return await toppingModel.find({ tenantId }).limit(200);
     }
 }

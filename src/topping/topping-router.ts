@@ -21,18 +21,29 @@ const toppingController = new ToppingController(
     broker,
 );
 
+const uploadConfig = {
+    limits: {
+        fileSize: 500 * 1024,
+        files: 1,
+        fields: 10,
+        fieldSize: 32 * 1024,
+    },
+    abortOnLimit: true,
+    limitHandler: (
+        req: express.Request,
+        res: express.Response,
+        next: express.NextFunction,
+    ) => {
+        const error = createHttpError(400, "Upload exceeds the allowed limits");
+        next(error);
+    },
+};
+
 router.post(
     "/",
     authenticate,
     canAccess([Roles.ADMIN, Roles.MANAGER]),
-    fileUpload({
-        limits: { fileSize: 500 * 1024 }, // 500kb
-        abortOnLimit: true,
-        limitHandler: (req, res, next) => {
-            const error = createHttpError(400, "File size exceeds the limit");
-            next(error);
-        },
-    }),
+    fileUpload(uploadConfig),
     createToppingValidator,
     asyncWrapper(toppingController.create),
 );
